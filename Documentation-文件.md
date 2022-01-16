@@ -67,7 +67,7 @@ export default async (req, res) => {
   },
 ```
 
-## 介紹 Cloudflare KV
+# 介紹 Cloudflare KV
 
 5. Data storage
 
@@ -82,13 +82,13 @@ export default async (req, res) => {
 實驗是成功的，都能跑起來，所以就省了開一個 Database instance 的錢，讚
 
 
-## 結論
+# 結論
 
 就這樣，以上這五點就是為什麼這次要玩 Nuxt + KV 的主要原因
 
 最後要感謝所有玖蘿圖的繪師，有這些圖，這個網站變得更漂亮、更有意義
 
-尤其感謝 
+## 尤其感謝 
 * 米自犬 ([@miziquan_naiali]("https://twitter.com/miziquan_naiali")) 提供封面圖
 * 九壹 ([@kyuuichi0091](https://twitter.com/Kyuuichi0091)) 提供封面圖
 * 呼嘯而過 ([@kagayaki720](https://twitter.com/kagayaki720)) 提供文字介紹
