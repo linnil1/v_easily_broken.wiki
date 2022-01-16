@@ -8,13 +8,13 @@
 
 [Nuxt](https://v3.nuxtjs.org/) 是 建立在 Vue 之上更方便的 Framework
 
-Nuxt 除了把你常用的工具 e.g. vue-router, vuex, vue-meta 包好以外，還有一項很致命的優勢: Server-rendering
+Nuxt 除了把你常用的工具 e.g. vue-router, vuex, vue-meta 包好以外，還有一項很致命的優勢: Server-side rendering
 
-1. Server-Rendering
+1. Server-Side Rendering
 
 可以參考這篇文件 https://nuxtjs.org/docs/concepts/nuxt-lifecycle/ ，就是在說明跟 原來的 SPA (單頁網站) 不一樣的是，我們的網頁會在 server 端處理好後 (比如先跑完 created, fetch, mounted)，才傳給你，除了增加速度外(因為在伺服器端直接 fetch)，更重要的是 meta tag 可以根據你的 url 跳正確的給你，所以 SEO 會比較好 (單頁的你不管給什麼 url 都只會回傳同一份檔案，你看到不同內容是因為 javascript 幫你 render 對的頁面。
 
-設定 meta 也很簡單，直接寫在 template 就好了，default 的 meta tag 寫在 `nuxt.config.ts`
+設定 meta 也很簡單，直接寫在 `pages/*.vue`ㄉ template part 就好了，default 的 meta tag 寫在 `nuxt.config.ts`
 ``` pug
   Title 易碎組 Easily Broken
   Meta(name='twitter:title'       content='易碎組 Easily Broken')
@@ -43,6 +43,8 @@ index.vue      kyuuichi.vue   losmuteki.vue
 
 在 Nuxt 中，只要將這行放在 `server/api/query_kv` 就能從 `/api/query_kv` 拿取資料ㄌ
 
+特別注意，這幾行是執行在 Cloudflare Worker 上的，如果你在 local 端執行，一定沒有那個 namespace ，所以請參考 README.md 寫的解法
+
 ``` typescript
 export default async (req, res) => {
   const value = await easily_broken.get(req.url.slice(1), {type: "json"});
@@ -52,9 +54,10 @@ export default async (req, res) => {
 
 4. Data Fetching
 
-有了後端，有了前端(Vue 部分跳過，很多人講得很好)，我們需要一個程式，可以 created 階段執行 fetch 無論是在 clinet (瀏覽器)端 或者 server 端
+有了後端，有了前端(Vue 部分跳過，很多人講得很好)，我們需要一個程式，可以 created 階段執行 fetch 資料，無論是在 client (瀏覽器)端 或者 server 端
 
-這時候 Nuxt 提供了 useFetch 你輕鬆的拿取資料，也是一樣寫在 Vue object 裡
+這時候 Nuxt 提供了 `useFetch` 讓你輕鬆的拿取資料，也是一樣寫在 Vue object 裡
+
 ``` javascript
   async setup() {
     const [{ data: tweets }, { data: tweets_articles }] = await Promise.all([
@@ -84,11 +87,13 @@ export default async (req, res) => {
 
 # 結論
 
-就這樣，以上這五點就是為什麼這次要玩 Nuxt + KV 的主要原因
+綜合上面幾點 storage, server-side render, API 都在 Cloudflare Worker，CF全餐!
+
+就這樣，以上就是為什麼這次要玩 Nuxt + KV 的主要原因
 
 最後要感謝所有玖蘿圖的繪師，有這些圖，這個網站變得更漂亮、更有意義
 
 ## 尤其感謝 
-* 米自犬 ([@miziquan_naiali]("https://twitter.com/miziquan_naiali")) 提供封面圖
+* 米自犬 ([@miziquan_naiali](https://twitter.com/miziquan_naiali)) 提供封面圖
 * 九壹 ([@kyuuichi0091](https://twitter.com/Kyuuichi0091)) 提供封面圖
 * 呼嘯而過 ([@kagayaki720](https://twitter.com/kagayaki720)) 提供文字介紹
