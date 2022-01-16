@@ -1,0 +1,94 @@
+因為內容不夠長，所以沒寫在 medium 上
+
+# 架構
+![](https://raw.githubusercontent.com/linnil1/v_easily_broken/main/architecture.png)
+
+
+# 介紹 Nuxt
+
+[Nuxt](https://v3.nuxtjs.org/) 是 建立在 Vue 之上更方便的 Framework
+
+Nuxt 除了把你常用的工具 e.g. vue-router, vuex, vue-meta 包好以外，還有一項很致命的優勢: Server-rendering
+
+1. Server-Rendering
+
+可以參考這篇文件 https://nuxtjs.org/docs/concepts/nuxt-lifecycle/ ，就是在說明跟 原來的 SPA (單頁網站) 不一樣的是，我們的網頁會在 server 端處理好後 (比如先跑完 created, fetch, mounted)，才傳給你，除了增加速度外(因為在伺服器端直接 fetch)，更重要的是 meta tag 可以根據你的 url 跳正確的給你，所以 SEO 會比較好 (單頁的你不管給什麼 url 都只會回傳同一份檔案，你看到不同內容是因為 javascript 幫你 render 對的頁面。
+
+設定 meta 也很簡單，直接寫在 template 就好了，default 的 meta tag 寫在 `nuxt.config.ts`
+``` pug
+  Title 易碎組 Easily Broken
+  Meta(name='twitter:title'       content='易碎組 Easily Broken')
+  Meta(name='twitter:description' content='易碎組 Easily Broken。 蘿絲跟玖依，兩位也就是從電視機跟罐子轉生為蘿莉組成的團體')
+```
+
+2. Vue-router
+
+在這個 project 中，我沒有用到過於複雜的 url，只用到這三個
+```
+/
+/kyuuichi
+/losmuteki
+```
+
+分別對應到，pages 資料夾的這三個，(所以即使我沒有 vue-router 的概念根本沒有關係)
+
+``` bash
+/app # ls pages
+index.vue      kyuuichi.vue   losmuteki.vue
+```
+
+3. Server-Side Script
+
+在這個 project 中，我把所有資料塞進 KV (等下會講為什麼)，所以並沒有傳統的資料庫，我只需要有一個 js 可以把 json 資料從 KV 拿出來
+
+在 Nuxt 中，只要將這行放在 `server/api/query_kv` 就能從 `/api/query_kv` 拿取資料ㄌ
+
+``` typescript
+export default async (req, res) => {
+  const value = await easily_broken.get(req.url.slice(1), {type: "json"});
+  return value;
+}
+```
+
+4. Data Fetching
+
+有了後端，有了前端(Vue 部分跳過，很多人講得很好)，我們需要一個程式，可以 created 階段執行 fetch 無論是在 clinet (瀏覽器)端 或者 server 端
+
+這時候 Nuxt 提供了 useFetch 你輕鬆的拿取資料，也是一樣寫在 Vue object 裡
+``` javascript
+  async setup() {
+    const [{ data: tweets }, { data: tweets_articles }] = await Promise.all([
+        useFetch('/api/query_kv/both', {method: "GET"}),
+        useFetch('/api/query_kv/articles', {method: "GET"})
+    ])
+    return {
+        tweets, tweets_articles
+    }
+  },
+```
+
+## 介紹 Cloudflare KV
+
+5. Data storage
+
+這個專案，我把資料通通存進 Cloudflare Worker KV (key-value)，
+
+我分成四個 key 去存，分別對應到四個頁面(後來改成三個)
+
+每個 value 都是一長串 json-encoded 的 text，因為不是 SQL 所以 query 一次就會拿到所有資料，
+
+還好沒關係，除了我分成 4 個 part 縮小範圍以外，這次 project 中資料不大
+
+實驗是成功的，都能跑起來，所以就省了開一個 Database instance 的錢，讚
+
+
+## 結論
+
+就這樣，以上這五點就是為什麼這次要玩 Nuxt + KV 的主要原因
+
+最後要感謝所有玖蘿圖的繪師，有這些圖，這個網站變得更漂亮、更有意義
+
+尤其感謝 
+* 米自犬 ([@miziquan_naiali]("https://twitter.com/miziquan_naiali")) 提供封面圖
+* 九壹 ([@kyuuichi0091](https://twitter.com/Kyuuichi0091)) 提供封面圖
+* 呼嘯而過 ([@kagayaki720](https://twitter.com/kagayaki720)) 提供文字介紹
