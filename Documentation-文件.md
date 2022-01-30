@@ -93,6 +93,11 @@ export default async (req, res) => {
 
 最後要感謝所有玖蘿圖的繪師，有這些圖，這個網站變得更漂亮、更有意義
 
+### 一個月後
+後來發現，為什麼 nuxt 的 hot-reloading 速度比之前開發相比變得超快，
+是因為 Nuxt 內部有自動使用最新的 [Vite](https://vitejs.dev/)，
+有別於 webpack 的 bundle(可以想像是一層翻譯，翻譯的時候需要所有的檔案一起翻)， Vite 直接使用 es-module 也就是沒有翻譯問題(當然假設開發人員是用有支援的瀏覽器)，當改變檔案時，也只需要更新那個 module 就好ㄌ，所以快很多。果然用別人統整好的架構(Nuxt)是很輕鬆寫意的。
+
 ## 尤其感謝 
 * 米自犬 ([@miziquan_naiali](https://twitter.com/miziquan_naiali)) 提供封面圖
 * 九壹 ([@kyuuichi0091](https://twitter.com/Kyuuichi0091)) 提供封面圖
