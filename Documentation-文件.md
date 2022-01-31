@@ -12,7 +12,7 @@ Nuxt 除了把你常用的工具 e.g. vue-router, vuex, vue-meta 包好以外，
 
 1. Server-Side Rendering
 
-可以參考這篇文件 https://nuxtjs.org/docs/concepts/nuxt-lifecycle/ ，就是在說明跟 原來的 SPA (單頁網站) 不一樣的是，我們的網頁會在 server 端處理好後 (比如先跑完 created, fetch, mounted)，才傳給你，除了增加速度外(因為在伺服器端直接 fetch)，更重要的是 meta tag 可以根據你的 url 跳正確的給你，所以 SEO 會比較好 (單頁的你不管給什麼 url 都只會回傳同一份檔案，你看到不同內容是因為 javascript 幫你 render 對的頁面。
+可以參考這篇文件 https://nuxtjs.org/docs/concepts/nuxt-lifecycle/，就是在說明跟原來的 SPA (單頁網站) 不一樣的是，我們的網頁會在 server 端處理好後 (比如先跑完 created, fetch, mounted)，才傳給你，除了增加速度外(包括在API會在伺服器端直接 fetch)，更重要的是 meta tag 可以根據你的 url 跳正確的給你，所以 SEO 會比較好，單頁的你不管給什麼 url 都只會回傳同一份檔案，你看到不同內容是因為 javascript 幫你 render 對的頁面。
 
 設定 meta 也很簡單，直接寫在 `pages/*.vue`ㄉ template part 就好了，default 的 meta tag 寫在 `nuxt.config.ts`
 ``` pug
@@ -21,7 +21,15 @@ Nuxt 除了把你常用的工具 e.g. vue-router, vuex, vue-meta 包好以外，
   Meta(name='twitter:description' content='易碎組 Easily Broken。 蘿絲跟玖依，兩位也就是從電視機跟罐子轉生為蘿莉組成的團體')
 ```
 
-2. Vue-router
+2. File-system Routing
+
+其實不只 routing ，幾乎所有東西只是放在 正確的 Directory 就能動了，
+所以在 config 中，就不用再重複設定一次了
+
+比如說 Nuxt 會自己讀取 Vue.use `plugins/*` 裡面的套件，
+會知道 `server/api/` 裡面會 handle 前端傳來的資訊(你可以設定往後端丟)，
+會自己 import `components/*` 裡面的 vue single-file module，
+`pages/*` 則是幫你處理好 vue-router 的東西。
 
 在這個 project 中，我沒有用到過於複雜的 url，只用到這三個
 ```
@@ -70,13 +78,11 @@ export default async (req, res) => {
   },
 ```
 
-# 介紹 Cloudflare KV
-
-5. Data storage
+5. Data storage (CloudFlare KV)
 
 這個專案，我把資料通通存進 Cloudflare Worker KV (key-value)，
 
-我分成四個 key 去存，分別對應到四個頁面(後來改成三個)
+我分成四個 key 去存，分別對應到四個頁面(後來改成三個頁面)
 
 每個 value 都是一長串 json-encoded 的 text，因為不是 SQL 所以 query 一次就會拿到所有資料，
 
@@ -87,16 +93,16 @@ export default async (req, res) => {
 
 # 結論
 
-綜合上面幾點 storage, server-side render, API 都在 Cloudflare Worker，CF全餐!
+綜合上面幾點，就是為什麼這次要玩 Nuxt + KV 的主要原因
 
-就這樣，以上就是為什麼這次要玩 Nuxt + KV 的主要原因
+還外加 deployment 的 storage, server-side render, API 都放在 Cloudflare Worker，CF全餐!
 
 最後要感謝所有玖蘿圖的繪師，有這些圖，這個網站變得更漂亮、更有意義
 
 ### 一個月後
 後來發現，為什麼 nuxt 的 hot-reloading 速度比之前開發相比變得超快，
-是因為 Nuxt 內部有自動使用最新的 [Vite](https://vitejs.dev/)，
-有別於 webpack 的 bundle(可以想像是一層翻譯，翻譯的時候需要所有的檔案一起翻)， Vite 直接使用 es-module 也就是沒有翻譯問題(當然假設開發人員是用有支援的瀏覽器)，當改變檔案時，也只需要更新那個 module 就好ㄌ，所以快很多。果然用別人統整好的架構(Nuxt)是很輕鬆寫意的。
+是因為 Nuxt 內部有自動使用新開發的 [Vite](https://vitejs.dev/)，
+有別於 webpack 的 bundle(可以想像是一層翻譯，翻譯的時候需要所有的檔案一起翻)， Vite 直接使用 es-module 也就是沒有翻譯問題(當然假設開發人員是用有支援的瀏覽器)，當改變檔案時，也只需要更新那個 module 就好ㄌ，所以快很多。果然無腦用別人統整好的架構(Nuxt)是很輕鬆寫意的，即使前端知識不足也沒關係。
 
 ## 尤其感謝 
 * 米自犬 ([@miziquan_naiali](https://twitter.com/miziquan_naiali)) 提供封面圖
